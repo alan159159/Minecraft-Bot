@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cash_Bot_83 Control Panel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .status-badge.connected {
+            background: #10b981;
+            color: white;
+        }
+
+        .status-badge.disconnected {
+            background: #ef4444;
+            color: white;
+        }
+
+        .autonomous-badge {
+            display: inline-block;
+            padding: 6px 15px;
+            border-radius: 15px;
+            font-size: 0.9em;
+            margin-left: 10px;
+        }
+
+        .autonomous-badge.enabled {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .autonomous-badge.disabled {
+            background: #6b7280;
+            color: white;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .panel h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 8px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .stat-label {
+            font-weight: 600;
+            color: #4b5563;
+        }
+
+        .stat-value {
+            color: #1f2937;
+            font-family: 'Courier New', monospace;
+        }
+
+        .health-bar, .food-bar {
+            width: 100%;
+            height: 25px;
+            background: #e5e7eb;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .health-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ef4444, #f97316);
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .food-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f59e0b, #eab308);
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .btn-info {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        .waypoint-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .waypoint-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px;
+            margin: 5px 0;
+            background: #f3f4f6;
+            border-radius: 6px;
+        }
+
+        .waypoint-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        .btn-small {
+            padding: 5px 12px;
+            font-size: 0.85em;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .inventory-item {
+            background: #f3f4f6;
+            padding: 8px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .item-name {
+            font-size: 0.9em;
+            color: #1f2937;
+        }
+
+        .item-count {
+            background: #667eea;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 2px solid #e5e7eb;
+            border-radius: 6px;
+            font-size: 1em;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .quick-waypoints {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .autonomous-controls {
+            background: #dbeafe;
+            border: 2px solid #3b82f6;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .autonomous-controls h3 {
+            color: #1e40af;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .mining-status {
+            background: #fef3c7;
+            border: 2px solid #f59e0b;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .mining-status h3 {
+            color: #92400e;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-indicator.active {
+            background: #10b981;
+            box-shadow: 0 0 8px #10b981;
+        }
+
+        .status-indicator.inactive {
+            background: #6b7280;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🤖 Cash_Bot_83 Control Panel</h1>
+        <span id="connectionStatus" class="status-badge disconnected">Disconnected</span>
+        <span id="autonomousStatus" class="autonomous-badge disabled">Auto: OFF</span>
+    </div>
+
+    <div class="container">
+        <!-- Bot Status Panel -->
+        <div class="panel">
+            <h2>📊 Bot Status</h2>
+            <div class="stat-row">
+                <span class="stat-label">Status:</span>
+                <span id="status" class="stat-value">idle</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Current Task:</span>
+                <span id="currentTask" class="stat-value">none</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Position:</span>
+                <span id="position" class="stat-value">-179, 62, 36</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Health:</span>
+            </div>
+            <div class="health-bar">
+                <div id="healthBar" class="health-fill" style="width: 100%">20/20</div>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Food:</span>
+            </div>
+            <div class="food-bar">
+                <div id="foodBar" class="food-fill" style="width: 100%">20/20</div>
+            </div>
+            <button class="btn btn-warning" onclick="sendCommand('eat')" style="margin-top: 10px;">Eat Food</button>
+        </div>
+
+        <!-- Autonomous Controls -->
+        <div class="panel">
+            <h2>🧠 Autonomous Mode</h2>
+            <div class="autonomous-controls">
+                <h3><span id="autoIndicator" class="status-indicator inactive"></span>Autonomous Behavior</h3>
+                <p style="font-size: 0.9em; color: #6b7280; margin-bottom: 10px;">
+                    When enabled, bot makes its own decisions
+                </p>
+                <button class="btn btn-success" onclick="sendCommand('auto on')">Enable Auto</button>
+                <button class="btn btn-secondary" onclick="sendCommand('auto off')">Disable Auto</button>
+            </div>
+        </div>
+
+        <!-- Enhanced Mining -->
+        <div class="panel">
+            <h2>⛏️ Enhanced Mining</h2>
+            <div class="mining-status">
+                <h3><span id="miningIndicator" class="status-indicator inactive"></span>Mining Status</h3>
+                <p id="miningStatusText" style="font-size: 0.9em; color: #92400e;">
+                    Not mining
+                </p>
+            </div>
+            <input type="text" id="mineBlock" placeholder="Block name (e.g., diamond_ore) or leave empty">
+            <button class="btn btn-warning" onclick="startMining()">Start Mining</button>
+            <button class="btn btn-danger" onclick="sendCommand('stopmining')">Stop Mining</button>
+            <button class="btn btn-info" onclick="sendCommand('setchest')">Set Chest Location</button>
+            <p style="font-size: 0.85em; color: #6b7280; margin-top: 10px;">
+                💡 Stand next to chest before setting location
+            </p>
+        </div>
+
+        <!-- Quick Waypoints -->
+        <div class="panel">
+            <h2>📍 Quick Waypoints</h2>
+            <div class="quick-waypoints">
+                <button class="btn btn-primary" onclick="goToWaypoint('home')">Home</button>
+                <button class="btn btn-primary" onclick="goToWaypoint('farm')">Farm</button>
+            </div>
+            <button class="btn btn-info" onclick="listWaypoints()">List All Waypoints</button>
+        </div>
+
+        <!-- Equipment -->
+        <div class="panel">
+            <h2>💎 Equipment</h2>
+            <div class="stat-row">
+                <span class="stat-label">Helmet:</span>
+                <span id="helmet" class="stat-value">Empty</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Chestplate:</span>
+                <span id="chestplate" class="stat-value">Empty</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Leggings:</span>
+                <span id="leggings" class="stat-value">Empty</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Boots:</span>
+                <span id="boots" class="stat-value">Empty</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Main Hand:</span>
+                <span id="mainHand" class="stat-value">Empty</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Off Hand:</span>
+                <span id="offHand" class="stat-value">Empty</span>
+            </div>
+        </div>
+
+        <!-- Mining (Classic) -->
+        <div class="panel">
+            <h2>⛏️ Mining</h2>
+            <input type="text" id="blockName" placeholder="Block name (e.g., coal_ore, diamond_ore)">
+            <p style="font-size: 0.85em; color: #6b7280; margin: 5px 0;">
+                Common blocks: diamond_ore, iron_ore, coal_ore, emerald_ore, gold_ore, redstone_ore, lapis_ore
+            </p>
+            <button class="btn btn-warning" onclick="startClassicMining()">Start Mining</button>
+            <button class="btn btn-info" onclick="sendCommand('tunnel')">Mine 3x3 Tunnel</button>
+            <p style="font-size: 0.85em; color: #6b7280; margin: 5px 0;">
+                💡 3x3 Tunnel: Digs forward, avoids lava, stops at holes. Give bot torches for auto-placement!
+            </p>
+        </div>
+
+        <!-- Farming -->
+        <div class="panel">
+            <h2>🌾 Farming</h2>
+            <button class="btn btn-success" onclick="sendCommand('farm')">Go to Farm & Harvest</button>
+            <button class="btn btn-danger" onclick="sendCommand('stop')">Stop Farming</button>
+            <p style="font-size: 0.85em; color: #6b7280; margin: 10px 0;">
+                Bot will go to saved 'farm' waypoint, harvest mature crops, and replant automatically.
+            </p>
+        </div>
+
+        <!-- Hunting -->
+        <div class="panel">
+            <h2>🏹 Hunting</h2>
+            <button class="btn btn-danger" onclick="sendCommand('hunt')">Hunt Nearby Animals</button>
+            <p style="font-size: 0.85em; color: #6b7280; margin: 10px 0;">
+                Bot will attack chickens, cows, pigs, and sheep within 16 blocks.
+            </p>
+        </div>
+
+        <!-- Guard Mode -->
+        <div class="panel">
+            <h2>🗡️ Guard Mode</h2>
+            <button class="btn btn-danger" onclick="sendCommand('guard')">Start Guarding Area</button>
+            <p style="font-size: 0.85em; color: #6b7280; margin: 10px 0;">
+                Bot will continuously attack hostile mobs (zombies, skeletons, creepers, spiders).
+            </p>
+            <button class="btn btn-secondary" onclick="sendCommand('stop')">Stop Guarding</button>
+        </div>
+
+        <!-- Navigation -->
+        <div class="panel">
+            <h2>🧭 Navigation</h2>
+            <button class="btn btn-success" onclick="sendCommand('come')">Come Here</button>
+            <button class="btn btn-info" onclick="sendCommand('follow')">Follow Me</button>
+            <button class="btn btn-secondary" onclick="sendCommand('stop')">Stop/Stay</button>
+            <button class="btn btn-info" onclick="sendCommand('where')">Where Are You</button>
+            <button class="btn btn-primary" onclick="sendCommand('collect')">Collect Items</button>
+        </div>
+
+        <!-- Manage Waypoints -->
+        <div class="panel">
+            <h2>📌 Manage Waypoints</h2>
+            <input type="text" id="waypointName" placeholder="Waypoint name">
+            <button class="btn btn-success" onclick="saveWaypoint()">Save Current Location</button>
+            <button class="btn btn-danger" onclick="deleteWaypoint()">Delete Waypoint</button>
+            <div id="waypointList" class="waypoint-list"></div>
+        </div>
+
+        <!-- Inventory -->
+        <div class="panel">
+            <h2>🎒 Inventory</h2>
+            <button class="btn btn-info" onclick="refreshInventory()">Refresh Inventory</button>
+            <div id="inventoryGrid" class="inventory-grid"></div>
+        </div>
+    </div>
+
+    <script>
+        let autonomousEnabled = false;
+        let miningActive = false;
+
+        // Update status every 2 seconds
+        setInterval(updateStatus, 2000);
+        setInterval(updateInventory, 5000);
+        setInterval(updateEquipment, 3000);
+        setInterval(listWaypoints, 10000);
+
+        async function updateStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+                
+                if (data.connected) {
+                    document.getElementById('connectionStatus').textContent = 'Connected';
+                    document.getElementById('connectionStatus').className = 'status-badge connected';
+                    document.getElementById('status').textContent = data.status;
+                    document.getElementById('currentTask').textContent = data.currentTask || 'none';
+                    document.getElementById('position').textContent = 
+                        `${data.position.x}, ${data.position.y}, ${data.position.z}`;
+                    
+                    const healthPercent = (data.health / 20) * 100;
+                    const foodPercent = (data.food / 20) * 100;
+                    
+                    document.getElementById('healthBar').style.width = healthPercent + '%';
+                    document.getElementById('healthBar').textContent = `${data.health}/20`;
+                    
+                    document.getElementById('foodBar').style.width = foodPercent + '%';
+                    document.getElementById('foodBar').textContent = `${data.food}/20`;
+
+                    // Update mining status
+                    if (data.currentTask && data.currentTask.includes('mining')) {
+                        miningActive = true;
+                        document.getElementById('miningIndicator').className = 'status-indicator active';
+                        document.getElementById('miningStatusText').textContent = 'Currently mining...';
+                    } else {
+                        miningActive = false;
+                        document.getElementById('miningIndicator').className = 'status-indicator inactive';
+                        document.getElementById('miningStatusText').textContent = 'Not mining';
+                    }
+                } else {
+                    document.getElementById('connectionStatus').textContent = 'Disconnected';
+                    document.getElementById('connectionStatus').className = 'status-badge disconnected';
+                }
+            } catch (error) {
+                console.error('Error updating status:', error);
+            }
+        }
+
+        async function updateInventory() {
+            try {
+                const response = await fetch('/api/inventory');
+                const items = await response.json();
+                
+                const grid = document.getElementById('inventoryGrid');
+                
+                if (!items || items.length === 0) {
+                    grid.innerHTML = '<p style="opacity: 0.6; text-align: center; grid-column: 1/-1;">Inventory is empty</p>';
+                    return;
+                }
+                
+                // Group items by name and sum counts
+                const itemCounts = {};
+                items.forEach(item => {
+                    if (itemCounts[item.name]) {
+                        itemCounts[item.name] += item.count;
+                    } else {
+                        itemCounts[item.name] = item.count;
+                    }
+                });
+                
+                grid.innerHTML = '';
+                Object.entries(itemCounts).forEach(([name, count]) => {
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'inventory-item';
+                    
+                    // Check if item is armor or tool
+                    const isArmor = name.includes('helmet') || name.includes('chestplate') || 
+                                   name.includes('leggings') || name.includes('boots');
+                    const isTool = name.includes('sword') || name.includes('pickaxe') || 
+                                  name.includes('axe') || name.includes('shovel') || name.includes('hoe');
+                    
+                    let buttons = '';
+                    if (isArmor) {
+                        buttons = '<button class="btn-small btn-info" onclick="equipItem(\'' + name + '\')" style="margin-left: 5px;">Equip</button>';
+                    }
+                    if (isTool) {
+                        buttons = '<button class="btn-small btn-warning" onclick="equipItem(\'' + name + '\')" style="margin-left: 5px;">Hold</button>';
+                    }
+                    buttons += '<button class="btn-small btn-danger" onclick="tossItem(\'' + name + '\')" style="margin-left: 5px;">Toss</button>';
+                    
+                    itemDiv.innerHTML = `
+                        <div style="flex: 1;">
+                            <span class="item-name">${name}</span>
+                            ${buttons}
+                        </div>
+                        <span class="item-count">${count}</span>
+                    `;
+                    grid.appendChild(itemDiv);
+                });
+            } catch (error) {
+                console.error('Error updating inventory:', error);
+            }
+        }
+
+        function equipItem(itemName) {
+            sendCommand('equip ' + itemName);
+        }
+
+        function tossItem(itemName) {
+            if (confirm('Toss all ' + itemName + '?')) {
+                sendCommand('toss ' + itemName);
+                setTimeout(updateInventory, 500);
+            }
+        }
+
+        async function updateEquipment() {
+            try {
+                const response = await fetch('/api/equipment');
+                const equipment = await response.json();
+                
+                document.getElementById('helmet').textContent = equipment.helmet || 'Empty';
+                document.getElementById('chestplate').textContent = equipment.chestplate || 'Empty';
+                document.getElementById('leggings').textContent = equipment.leggings || 'Empty';
+                document.getElementById('boots').textContent = equipment.boots || 'Empty';
+                document.getElementById('mainHand').textContent = equipment.mainHand || 'Empty';
+                document.getElementById('offHand').textContent = equipment.offHand || 'Empty';
+            } catch (error) {
+                console.error('Error updating equipment:', error);
+            }
+        }
+
+        async function listWaypoints() {
+            try {
+                const response = await fetch('/api/waypoints');
+                const waypoints = await response.json();
+                
+                const list = document.getElementById('waypointList');
+                
+                if (!waypoints || Object.keys(waypoints).length === 0) {
+                    list.innerHTML = '<p style="opacity: 0.6; text-align: center;">No waypoints saved</p>';
+                    return;
+                }
+                
+                list.innerHTML = '';
+                for (const [name, pos] of Object.entries(waypoints)) {
+                    const item = document.createElement('div');
+                    item.className = 'waypoint-item';
+                    item.innerHTML = `
+                        <span><strong>${name}</strong>: ${Math.floor(pos.x)}, ${Math.floor(pos.y)}, ${Math.floor(pos.z)}</span>
+                        <div class="waypoint-buttons">
+                            <button class="btn-small btn-success" onclick="goToWaypoint('${name}')">Go</button>
+                            <button class="btn-small btn-danger" onclick="deleteWaypointByName('${name}')">Delete</button>
+                        </div>
+                    `;
+                    list.appendChild(item);
+                }
+            } catch (error) {
+                console.error('Error listing waypoints:', error);
+            }
+        }
+
+        async function sendCommand(command) {
+            try {
+                await fetch('/api/command', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ command })
+                });
+            } catch (error) {
+                console.error('Error sending command:', error);
+            }
+        }
+
+        function updateAutonomousUI() {
+            const badge = document.getElementById('autonomousStatus');
+            const indicator = document.getElementById('autoIndicator');
+            
+            if (autonomousEnabled) {
+                badge.textContent = 'Auto: ON';
+                badge.className = 'autonomous-badge enabled';
+                indicator.className = 'status-indicator active';
+            } else {
+                badge.textContent = 'Auto: OFF';
+                badge.className = 'autonomous-badge disabled';
+                indicator.className = 'status-indicator inactive';
+            }
+        }
+
+        function startMining() {
+            const blockName = document.getElementById('mineBlock').value.trim();
+            if (blockName) {
+                sendCommand(`mine ${blockName}`);
+            } else {
+                sendCommand('mine');
+            }
+        }
+
+        function startClassicMining() {
+            const blockName = document.getElementById('blockName').value.trim();
+            if (blockName) {
+                sendCommand(`mine ${blockName}`);
+            } else {
+                alert('Please enter a block name');
+            }
+        }
+
+        function goToWaypoint(name) {
+            sendCommand(`waypoint ${name}`);
+        }
+
+        function saveWaypoint() {
+            const name = document.getElementById('waypointName').value.trim();
+            if (name) {
+                sendCommand(`savewaypoint ${name}`);
+                document.getElementById('waypointName').value = '';
+                setTimeout(listWaypoints, 500);
+            } else {
+                alert('Please enter a waypoint name');
+            }
+        }
+
+        function deleteWaypoint() {
+            const name = document.getElementById('waypointName').value.trim();
+            if (name) {
+                sendCommand(`deletewaypoint ${name}`);
+                document.getElementById('waypointName').value = '';
+                setTimeout(listWaypoints, 500);
+            } else {
+                alert('Please enter a waypoint name');
+            }
+        }
+
+        function deleteWaypointByName(name) {
+            if (confirm(`Delete waypoint "${name}"?`)) {
+                sendCommand(`deletewaypoint ${name}`);
+                setTimeout(listWaypoints, 500);
+            }
+        }
+
+        function refreshInventory() {
+            updateInventory();
+        }
+
+        // Initial load
+        updateStatus();
+        updateInventory();
+        updateEquipment();
+        listWaypoints();
+    </script>
+</body>
+</html>
