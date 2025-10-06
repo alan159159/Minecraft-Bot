@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  minecraft-bot:
+    build: .
+    container_name: cash_bot_83
+    restart: unless-stopped
+    labels:
+      - "net.unraid.docker.icon=https://raw.githubusercontent.com/walkxcode/dashboard-icons/main/png/minecraft.png"
+    environment:
+      - MC_HOST=192.168.1.180
+      - MC_PORT=25569
+      # IMPORTANT: Replace with your Microsoft account credentials
+      - MC_USERNAME=dtcac19@gmail.com
+      - MC_VERSION=1.20.4
+      - WEB_PORT=3000
+      - AUTH_TYPE=microsoft
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - minecraft-bot-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+networks:
+  minecraft-bot-network:
+    driver: bridge
